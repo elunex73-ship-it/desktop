@@ -10,7 +10,7 @@ layer make it run as a phone app.
 | File | Purpose |
 | --- | --- |
 | `capacitor.config.ts` | Capacitor app (`com.venmoth.liner`, name "Liner"), `CapacitorHttp` enabled so cross-origin calls skip WebKit CORS. |
-| `src/shared/native/linerMobileBridge.ts` | Installs `window.linerElectron` inside the iOS shell with the same shape the desktop preload exposes. Desktop-only calls (window buttons, tray, Discord RPC, updater, OBS overlay, Touch Bar, folders) become no-ops. Features with an existing web fallback (auth session in `localStorage`, covers, network probe, local/saved file libraries) are left out so the renderer uses its own fallback. |
+| `src/shared/native/linerMobileBridge.ts` | Installs `window.linerElectron` inside the iOS shell with the same shape the desktop preload exposes, and routes `window.open` links (Google/Discord sign-in, external links) to the in-app Safari view (`@capacitor/browser`). Desktop-only calls (window buttons, tray, Discord RPC, updater, OBS overlay, Touch Bar, folders) become no-ops. Features with an existing web fallback (auth session in `localStorage`, covers, network probe, local/saved file libraries) are left out so the renderer uses its own fallback. |
 | `src/main.tsx` | Calls `installMobileBridge()` before anything else loads. |
 | `src/features/navigation/ui/MobileTabBar.tsx` | Bottom tab bar for phones: Home, Search, Library, Settings, Profile. |
 | `src/features/navigation/ui/AppFrame.tsx` | Tags the desktop sidebar, content column, search popup and queue drawer; turns off the sidebar-morph search animation on narrow screens; mounts the tab bar. |

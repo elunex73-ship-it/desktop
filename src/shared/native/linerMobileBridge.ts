@@ -1,4 +1,5 @@
 import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import { APP_VERSION } from "@/shared/config/version";
 
 // The desktop renderer talks to Electron through window.linerElectron.
@@ -25,6 +26,23 @@ export function isMobileShell(): boolean {
   }
 }
 
+// window.open is a no-op in a plain WKWebView. Google/Discord sign-in and
+// external links call it, so send http(s) links to the in-app Safari view
+// (SFSafariViewController) instead. The page keeps polling for the sign-in.
+function installExternalLinkHandler(): void {
+  const originalOpen = window.open?.bind(window);
+  window.open = ((url?: string | URL, target?: string, features?: string) => {
+    const href = typeof url === "string" ? url : url?.toString();
+    if (href && /^https?:\/\//i.test(href)) {
+      void Browser.open({ url: href }).catch(() => {});
+      return null;
+    }
+    return originalOpen
+      ? originalOpen(url as string | URL | undefined, target, features)
+      : null;
+  }) as typeof window.open;
+}
+
 // local layout preview: build with VITE_MOBILE_PREVIEW=1 and open /?ios=1
 function isMobilePreview(): boolean {
   if (typeof window === "undefined") return false;
@@ -38,6 +56,7 @@ export function installMobileBridge(): void {
   if (!isMobileShell() && !isMobilePreview()) return;
 
   document.documentElement.classList.add("ios-app");
+  installExternalLinkHandler();
 
   if (window.linerElectron) return;
 
