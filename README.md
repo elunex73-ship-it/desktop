@@ -16,6 +16,8 @@
 
 ---
 
+> **iOS port:** this fork adds an iPhone/iPad build in [`ios/`](ios) that runs the same renderer inside a Capacitor shell. See [`IOS.md`](IOS.md) for what the port changes and how to build the unsigned `.ipa` with GitHub Actions.
+
 ## Preview
 
 <div align="center">

@@ -30,6 +30,7 @@ import Sidebar from "./Sidebar";
 import { cn } from "@/shared/lib";
 import { requestOpenProfile } from "@/shared/utils/openProfile";
 import WindowControlsNotch from "./WindowControlsNotch";
+import MobileTabBar from "./MobileTabBar";
 import RightDrawer from "./RightDrawer";
 import { FullscreenRouteContext } from "../fullscreenRouteContext";
 import DynamicBlurBackground from "./DynamicBlurBackground";
@@ -756,7 +757,10 @@ export default function AppFrame({ children }: AppFrameProps) {
     : popupMorph
       ? "morph"
       : "slide";
-  const morphSearch = searchMotion === "morph";
+  const morphSearch =
+    searchMotion === "morph" &&
+    !(typeof window !== "undefined" &&
+      window.matchMedia?.("(max-width: 820px)").matches);
   // a ref, not state: it is only read when the island mounts, and setting state
   // re-rendered the whole frame right in the middle of the island's animation
   const searchBarGrownRef = useRef(false);
@@ -978,7 +982,7 @@ export default function AppFrame({ children }: AppFrameProps) {
       >
         <aside
           ref={sidebarRef}
-          className="w-[56px] shrink-0 z-[45] relative flex flex-col"
+          className="liner-desktop-sidebar w-[56px] shrink-0 z-[45] relative flex flex-col"
         >
           <Sidebar
             searchOpen={searchOpen}
@@ -986,7 +990,7 @@ export default function AppFrame({ children }: AppFrameProps) {
           />
         </aside>
 
-        <div className="flex-1 flex flex-col min-w-0 h-full relative gap-1 overflow-hidden">
+        <div className="liner-content-column flex-1 flex flex-col min-w-0 h-full relative gap-1 overflow-hidden">
           <AnimatePresence>
             {!isFullscreenPlayer && (
               <motion.div
@@ -1056,7 +1060,7 @@ export default function AppFrame({ children }: AppFrameProps) {
                     animate={{ x: 0 }}
                     exit={{ x: RIGHT_DRAWER_WIDTH + SHELL_EDGE_GAP }}
                     transition={RIGHT_DRAWER_TRANSITION}
-                    className="pointer-events-auto absolute top-0 bottom-0 right-0 z-[50]"
+                    className="liner-right-drawer pointer-events-auto absolute top-0 bottom-0 right-0 z-[50]"
                     style={{ width: RIGHT_DRAWER_WIDTH }}
                   >
                     <RightDrawer />
@@ -1159,7 +1163,7 @@ export default function AppFrame({ children }: AppFrameProps) {
                   : { opacity: 0 }
             }
             transition={{ duration: 0.18, ease: SEARCH_SLIDE_EASE }}
-            className="absolute right-0 z-[60] flex flex-col items-center pointer-events-none pt-[54px]"
+            className="liner-search-popup absolute right-0 z-[60] flex flex-col items-center pointer-events-none pt-[54px]"
             style={{
               left: SEARCH_POPUP_LEFT,
               right: SHELL_EDGE_GAP,
@@ -1430,6 +1434,13 @@ export default function AppFrame({ children }: AppFrameProps) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {!isFullscreenPlayer && (
+        <MobileTabBar
+          searchOpen={searchOpen}
+          onSearchToggle={handleSearchToggle}
+        />
+      )}
 
       <AppOverlays />
       {isFullscreenPlayer && (

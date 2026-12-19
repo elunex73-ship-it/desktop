@@ -1,0 +1,107 @@
+name: iOS unsigned IPA
+
+# Builds the iOS port of Liner on a GitHub-hosted macOS runner and uploads an
+# unsigned .ipa as a run artifact. You sign that .ipa on Windows with
+# Sideloadly / AltStore / SideStore, because Apple rejects an unsigned app.
+#
+# Start it from the Actions tab (Run workflow) or push to the ios-port branch.
+# Download: Actions -> this run -> Artifacts -> Liner-unsigned-ipa.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ios-port
+    paths:
+      - "src/**"
+      - "packages/**"
+      - "electron/**"
+      - "ios/**"
+      - "public/**"
+      - "index.html"
+      - "capacitor.config.ts"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "vite.config.ts"
+      - "vite.csp.ts"
+      - "tsconfig*.json"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unsigned-ipa:
+    name: Archive and package
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the web app and sync Capacitor iOS
+        run: pnpm build:ios
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          node --version
+
+      - name: Archive without code signing
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Liner.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package Payload into Liner.ipa
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find "$RUNNER_TEMP/Liner.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' | head -n 1)"
+          if [ -z "$APP_PATH" ]; then
+            echo "No .app found in the archive" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
+          rm -f Liner.ipa
+          zip -qry Liner.ipa Payload
+          ls -lh Liner.ipa
+          unzip -l Liner.ipa | head -n 12
+
+      - name: Upload the ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Liner-unsigned-ipa
+          path: ${{ runner.temp }}/Liner.ipa
+          if-no-files-found: error
+          retention-days: 14

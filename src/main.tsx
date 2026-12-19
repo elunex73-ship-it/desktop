@@ -3,6 +3,11 @@ import ReactDOM from "react-dom/client";
 import { initGlobalErrorHandlers } from "@/shared/utils/globalErrorHandlers";
 import { hydrateScreenCache } from "@/shared/cache/screenCache";
 import { applyStoredTheme } from "@/shared/utils/storedTheme";
+import { installMobileBridge } from "@/shared/native/linerMobileBridge";
+
+// iOS/Capacitor shell: install the window.linerElectron shim before any other
+// module reads it. On the desktop app and in a plain browser this does nothing.
+installMobileBridge();
 
 initGlobalErrorHandlers();
 

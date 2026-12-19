@@ -17,6 +17,7 @@ export default function WindowControlsNotch({
 }: WindowControlsNotchProps) {
   const { usesNativeControls } = useWindowState();
   if (usesNativeControls) return null;
+  if (window.linerElectron?.platform === "ios") return null;
   return (
     <motion.div
       layoutId={WINDOW_CONTROLS_LAYOUT_ID}

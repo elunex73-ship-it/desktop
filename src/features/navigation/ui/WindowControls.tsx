@@ -54,6 +54,8 @@ export default function WindowControls({
   isFullscreen = false,
 }: WindowControlsProps) {
   const { t } = useTranslation();
+  // phones have no window buttons; the iOS shell also sets this platform
+  if (window.linerElectron?.platform === "ios") return null;
   const {
     isFullScreen: isWindowFullScreen,
     isMaximized: isWindowMaximized,

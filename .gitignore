@@ -56,3 +56,12 @@ scratch/
 # native add-on build output
 /native/*/build/
 /native-build.log
+
+# iOS / Capacitor build output
+*.ipa
+*.xcarchive
+ios/App/build/
+ios/App/output/
+ios/App/Pods/
+ios/DerivedData/
+ios/App/App.xcodeproj/xcuserdata/
